@@ -13,10 +13,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e6eef
 #lock input,#lock button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin-top:6px;border:1px solid #9aa5b1;border-radius:6px}
 #lock button{background:#1c62c4;border-color:#1c62c4;color:#fff;cursor:pointer}
 #lock label{display:block;margin-top:12px}
-#lock-task{display:flex;gap:8px;margin-top:6px}
-#lock-canvas{flex:1;min-width:0;height:56px;border-radius:6px;background:#eef3f9}
-#lock #lock-new{width:48px;margin:0;background:#fff;color:#17212b;border-color:#9aa5b1;font-size:22px;padding:0}
-#lock button:not([type]){margin-top:14px}
+#lock button{margin-top:14px}
 #lock p{margin:10px 0 0;min-height:1.5em}
 </style>
 </head>
@@ -25,9 +22,6 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e6eef
   <h1>OpenSkiPark</h1>
   <label for="lock-pass">Hasło</label>
   <input type="password" id="lock-pass" autocomplete="current-password" autocapitalize="none" required>
-  <label for="lock-sum">Captcha: przepisz wynik działania</label>
-  <div id="lock-task"><canvas id="lock-canvas" width="360" height="112" role="img"></canvas><button type="button" id="lock-new" aria-label="Pokaż inne działanie">↻</button></div>
-  <input type="text" id="lock-sum" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
   <button>Otwórz mapę</button>
   <p id="lock-status" role="status"></p>
 </form>

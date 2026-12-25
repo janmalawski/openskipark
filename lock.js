@@ -29,40 +29,6 @@ async function start(app) {
   await import(URL.createObjectURL(new Blob([app.js], { type: 'text/javascript' })));
 }
 
-// Prosta captcha: działanie narysowane na obrazku. Sprawdza ją tylko przeglądarka, więc odsiewa
-// przypadkowe boty; prawdziwą ochroną jest szyfrowanie.
-const rnd = (a, b) => a + (crypto.getRandomValues(new Uint32Array(1))[0] % (b - a + 1));
-let sum = 0;
-function newTask() {
-  const a = rnd(2, 19), b = rnd(2, 9);
-  sum = a + b;
-  const cv = $('lock-canvas'), g = cv.getContext('2d');
-  g.clearRect(0, 0, cv.width, cv.height);
-  const colors = ['#1c62c4', '#862e9c', '#2b8a3e', '#c2410c', '#17212b'];
-  for (let i = 0; i < 7; i++) {
-    g.strokeStyle = colors[rnd(0, 4)] + '66';
-    g.lineWidth = rnd(2, 4);
-    g.beginPath();
-    g.moveTo(rnd(0, 60), rnd(0, 112));
-    g.bezierCurveTo(rnd(60, 160), rnd(0, 112), rnd(180, 280), rnd(0, 112), rnd(300, 360), rnd(0, 112));
-    g.stroke();
-  }
-  const text = [...String(a), '+', ...String(b), '='];
-  text.forEach((ch, i) => {
-    g.save();
-    g.translate(360 * ((i + 1) / (text.length + 1)), 56 + rnd(-10, 10));
-    if (/\d/.test(ch)) g.rotate(rnd(-22, 22) / 100);
-    g.font = '700 ' + rnd(58, 70) + 'px Georgia, serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillStyle = colors[rnd(0, 4)];
-    g.fillText(ch, 0, 0);
-    g.restore();
-  });
-  cv.setAttribute('aria-label', 'Działanie: ' + a + ' plus ' + b); // dla czytników ekranu
-  $('lock-sum').value = '';
-}
-
 let saved = null;
 try { saved = localStorage.getItem(STORE); } catch {}
 let app = null;
@@ -70,16 +36,8 @@ if (saved) app = await decrypt(bytes(saved)).catch(() => null);
 if (app) await start(app);
 else {
   $('lock').hidden = false;
-  newTask();
-  $('lock-new').addEventListener('click', () => { newTask(); $('lock-sum').focus(); });
   $('lock').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (Number($('lock-sum').value.trim()) !== sum) {
-      newTask();
-      $('lock-status').textContent = 'Zły wynik działania. Spróbuj jeszcze raz.';
-      $('lock-sum').focus();
-      return;
-    }
     $('lock-status').textContent = 'Otwieram…';
     let opened;
     try {
@@ -88,7 +46,6 @@ else {
       try { localStorage.setItem(STORE, btoa(String.fromCharCode(...raw))); } catch {}
     } catch (err) {
       $('lock-status').textContent = err.name === 'OperationError' ? 'Złe hasło.' : 'Nie udało się wczytać mapy. Odśwież stronę.';
-      newTask();
       return;
     }
     await start(opened);
